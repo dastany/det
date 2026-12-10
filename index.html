@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маяк-24: пропавший макет — школьный детектив</title>
+<style>
+:root{
+  --bg-deep:#071226;
+  --bg:#0e1f3d;
+  --panel:#132a4f;
+  --panel-2:#173463;
+  --gold:#e8c86a;
+  --gold-2:#f3dda0;
+  --text:#eaf0fb;
+  --muted:#a3b3d0;
+  --line:rgba(232,200,106,.22);
+  --ok:#6fd18f;
+  --ok-soft:rgba(111,209,143,.12);
+  --bad:#e88a8a;
+  --bad-soft:rgba(232,138,138,.12);
+  --warn:#e8b06a;
+  --warn-soft:rgba(232,176,106,.12);
+  --shadow:0 12px 34px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+@media(min-width:1280px){html{font-size:17px}}
+
+body{
+  margin:0;min-height:100vh;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--text);line-height:1.55;
+  background:
+    radial-gradient(1200px 620px at 85% -12%, rgba(232,200,106,.13), transparent 62%),
+    radial-gradient(900px 520px at 4% 112%, rgba(232,200,106,.06), transparent 60%),
+    linear-gradient(180deg,#071226 0%,#0e1f3d 50%,#071226 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- Верхняя панель ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:22px;padding:16px 22px;border-bottom:1px solid var(--line);
+  background:rgba(7,18,38,.7);backdrop-filter:blur(6px);
+  position:sticky;top:0;z-index:30;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:38px;height:60px;color:var(--gold);filter:drop-shadow(0 0 10px rgba(232,200,106,.4));flex:0 0 auto}
+.brand h1{margin:0;font-size:1.15rem;color:var(--gold-2);letter-spacing:.01em}
+.brand .subtitle{margin:1px 0 0;color:var(--muted);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase}
+.progress-wrap{flex:0 1 300px;min-width:180px}
+.progress-label{font-size:.72rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;font-weight:700}
+.progress-track{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#b9922f,#e8c86a,#f3dda0);transition:width .35s ease}
+
+/* ---------- Навигация (вкладки) ---------- */
+nav.tabs{
+  display:flex;gap:6px;overflow-x:auto;padding:10px 22px;
+  background:rgba(7,18,38,.7);border-bottom:1px solid var(--line);
+  position:sticky;top:74px;z-index:20;
+}
+.tab{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:8px 15px;border-radius:999px;cursor:pointer;
+  font-size:.85rem;white-space:nowrap;font-weight:700;
+  font-family:inherit;transition:.15s;
+}
+.tab:hover{border-color:var(--gold);color:var(--gold)}
+.tab.active{background:var(--gold);border-color:var(--gold);color:#2a2008}
+.tab:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- Основная область ---------- */
+main{max-width:1000px;margin:0 auto;padding:20px 22px 80px;min-height:calc(100vh - 220px)}
+section.screen{display:none}
+section.screen.active{display:block;animation:fadeIn .25s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+h2.screen-title{font-size:1.4rem;color:var(--gold-2);margin:0 0 14px}
+h3.card-title{font-size:1rem;color:var(--gold-2);margin:0 0 8px}
+
+/* ---------- Карточки ---------- */
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:14px 18px;margin-bottom:12px;
+  box-shadow:0 2px 4px rgba(0,0,0,.2);
+}
+.card.soft{background:rgba(255,255,255,.03);box-shadow:none}
+.card.gold{border-left:4px solid var(--gold)}
+.muted{color:var(--muted);font-size:.9rem}
+
+/* ---------- Кнопки ---------- */
+.btn{
+  font-family:inherit;font-size:1rem;font-weight:700;border-radius:10px;
+  padding:11px 22px;cursor:pointer;border:1px solid transparent;
+  transition:transform .12s ease, filter .15s ease, background .15s ease;
+}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn-lg{font-size:1.1rem;padding:15px 32px}
+.btn-gold{background:linear-gradient(180deg,#f3dda0,#e8c86a);color:#2a2008;box-shadow:0 6px 18px rgba(232,200,106,.22)}
+.btn-gold:hover:not(:disabled){filter:brightness(1.05)}
+.btn-outline{background:transparent;color:var(--gold);border-color:var(--gold)}
+.btn-outline:hover:not(:disabled){background:rgba(232,200,106,.1)}
+.btn-warn{background:rgba(232,138,138,.15);color:var(--bad);border-color:var(--bad)}
+.btn-warn:hover:not(:disabled){background:rgba(232,138,138,.25)}
+
+/* ---------- Стартовый экран ---------- */
+.start-wrap{max-width:740px;margin:30px auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.start-lighthouse{width:120px;height:190px;color:var(--gold);filter:drop-shadow(0 0 28px rgba(232,200,106,.45));animation:beacon 5s ease-in-out infinite}
+@keyframes beacon{0%,100%{filter:drop-shadow(0 0 22px rgba(232,200,106,.3))}50%{filter:drop-shadow(0 0 40px rgba(232,200,106,.55))}}
+.start-title{margin:0;font-size:1.9rem;color:var(--gold-2)}
+.start-sub{margin:0;color:var(--gold);font-size:.92rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.start-text{font-size:1.05rem;max-width:620px;margin:6px 0}
+.rules-grid{display:flex;flex-direction:column;gap:8px;width:100%;max-width:580px;text-align:left;margin:6px 0 8px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 16px;font-size:.94rem}
+
+/* ---------- Улики ---------- */
+.ev-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px;transition:.15s}
+.ev-card:hover{border-color:rgba(232,200,106,.4)}
+.ev-head{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+.ev-title{font-weight:700;font-size:1rem;display:flex;gap:10px;align-items:center;color:var(--gold-2)}
+.ev-hint{color:var(--muted);font-size:.86rem}
+.ev-body{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.1);display:none}
+.ev-body.open{display:block;animation:fadeIn .25s ease both}
+.ev-text{font-size:.96rem;margin-bottom:12px}
+.note-row{display:flex;gap:8px;flex-wrap:wrap}
+.note-btn{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:7px 14px;border-radius:9px;cursor:pointer;font-size:.85rem;font-weight:700;
+  font-family:inherit;transition:.15s;
+}
+.note-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.note-btn.sel-fact{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.note-btn.sel-opinion{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.note-btn.sel-contra{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.note-btn:disabled{cursor:default}
+
+/* ---------- Мини-панель "назови статью" ---------- */
+.article-pick{margin-top:12px;padding:14px 16px;background:rgba(232,200,106,.08);border:1px solid var(--line);border-radius:11px}
+.article-pick-title{font-size:.92rem;color:var(--gold-2);font-weight:700;margin-bottom:10px;line-height:1.4}
+.article-btns{display:flex;gap:8px;flex-wrap:wrap}
+.art-btn{
+  background:transparent;border:1px solid var(--line);color:var(--text);
+  padding:8px 14px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:.86rem;
+  font-weight:700;transition:.15s;text-align:left;
+}
+.art-btn:hover:not(:disabled){border-color:var(--gold);background:rgba(232,200,106,.05)}
+.art-btn:disabled{cursor:default}
+.art-btn.correct{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.art-btn.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.art-btn small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;margin-top:2px}
+.art-btn.correct small,.art-btn.wrong small{color:inherit;opacity:.75}
+
+.art-result{margin-top:10px;padding:10px 14px;border-radius:9px;font-size:.9rem;border:1px solid}
+.art-result.ok{background:var(--ok-soft);border-color:rgba(111,209,143,.35);color:#c3eccb}
+.art-result.bad{background:var(--bad-soft);border-color:rgba(232,138,138,.35);color:#f3c2c2}
+
+/* ---------- Допрос ---------- */
+.suspect-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.suspect-chip{
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  padding:9px 16px;border-radius:999px;cursor:pointer;font-size:.86rem;font-weight:700;
+  font-family:inherit;transition:.15s;
+}
+.suspect-chip:hover{border-color:var(--gold);color:var(--gold)}
+.suspect-chip.active{background:var(--gold);border-color:var(--gold);color:#2a2008}
+
+.qa{margin-bottom:10px}
+.q-btn{
+  width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  padding:11px 16px;border-radius:11px;cursor:pointer;font-family:inherit;font-size:.95rem;
+  font-weight:600;transition:.15s;
+}
+.q-btn:hover{border-color:var(--gold);background:var(--panel-2)}
+.answer{
+  margin-top:8px;padding:11px 15px;background:rgba(232,200,106,.07);
+  border-left:3px solid var(--gold);border-radius:0 10px 10px 0;font-size:.94rem;
+  animation:fadeIn .25s ease both;
+}
+
+/* ---------- Блокнот ---------- */
+.empty-note{color:var(--muted);font-style:italic;padding:20px;text-align:center;background:rgba(255,255,255,.02);border:1px dashed var(--line);border-radius:12px}
+
+/* ---------- Противоречия ---------- */
+.pair-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:14px}
+.pair-item{
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:11px 14px;cursor:pointer;font-size:.88rem;transition:.15s;
+}
+.pair-item:hover{border-color:rgba(232,200,106,.5)}
+.pair-item.selected{border-color:var(--gold);background:var(--panel-2);box-shadow:0 0 0 2px rgba(232,200,106,.15)}
+.pair-src{font-size:.7rem;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:3px}
+
+.result-box{margin-top:14px;padding:14px 18px;border-radius:11px;font-size:.95rem;border:1px solid;animation:fadeIn .25s ease both}
+.result-box.ok{background:var(--ok-soft);border-color:rgba(111,209,143,.35);color:#c3eccb}
+.result-box.bad{background:var(--bad-soft);border-color:rgba(232,138,138,.35);color:#f3c2c2}
+.result-box .rb-title{font-weight:800;font-size:1rem;margin-bottom:6px;display:block}
+
+/* ---------- Финал ---------- */
+.final-block{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.final-block-title{font-size:1.02rem;color:var(--gold-2);font-weight:800;margin:0 0 12px}
+.final-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.final-chip{
+  border:1px solid var(--line);background:transparent;color:var(--text);
+  padding:10px 16px;border-radius:10px;cursor:pointer;font-size:.92rem;font-weight:600;
+  font-family:inherit;transition:.15s;
+}
+.final-chip:hover{border-color:var(--gold)}
+.final-chip.active{background:var(--gold);border-color:var(--gold);color:#2a2008}
+
+.key-ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+.key-ev-item{
+  border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:10px;
+  padding:10px 13px;cursor:pointer;font-size:.88rem;transition:.15s;
+}
+.key-ev-item:hover{border-color:var(--gold)}
+.key-ev-item.selected{background:rgba(232,200,106,.12);border-color:var(--gold);color:var(--gold-2)}
+
+.article-pick-block{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.article-pick-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.apb-q{font-size:.95rem;margin-bottom:10px;color:var(--text)}
+.apb-q b{color:var(--gold)}
+
+textarea{
+  width:100%;min-height:110px;border:1px solid var(--line);border-radius:11px;
+  background:rgba(255,255,255,.03);color:var(--text);
+  padding:11px 14px;font-size:.95rem;font-family:inherit;resize:vertical;
+}
+textarea:focus{outline:none;border-color:var(--gold)}
+.text-counter{color:var(--muted);font-size:.82rem;margin-top:5px}
+
+/* ---------- Обратная связь ---------- */
+.feedback-section{margin-bottom:14px;padding:16px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.feedback-section h3{margin:0 0 10px;font-size:1.05rem;color:var(--gold-2)}
+.check-line{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.94rem}
+.check-line:last-child{border-bottom:none}
+.check-line.ok{color:#c3eccb}
+.check-line.bad{color:#f3c2c2}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.codex-card{background:rgba(232,200,106,.06);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:14px 16px}
+.codex-num{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:5px}
+.codex-title{font-size:.96rem;font-weight:700;color:var(--gold-2);margin-bottom:7px}
+.codex-text{margin:0;font-size:.87rem;line-height:1.5}
+
+/* ---------- Подвал ---------- */
+footer.bottom{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:10px 22px;background:rgba(7,18,38,.85);border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:20;
+  backdrop-filter:blur(6px);
+}
+footer.bottom .btn{padding:8px 16px;font-size:.85rem}
+footer .footer-note{color:var(--muted);font-size:.76rem;text-align:right;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Печать ---------- */
+@media print{
+  body{background:#fff;color:#000}
+  .topbar, nav.tabs, footer.bottom{display:none !important}
+  main{padding:0;max-width:100%}
+  .codex-card,.feedback-section,.final-block{background:#fff !important;color:#000 !important;border:1px solid #333 !important;box-shadow:none}
+  .codex-num,.codex-title,.codex-text,h2.screen-title,h3{color:#000 !important}
+}
+
+@media (max-width:640px){
+  .brand h1{font-size:1rem}
+  .start-title{font-size:1.5rem}
+  main{padding:16px 14px 90px}
+  nav.tabs{padding:8px 14px;top:66px}
+  .tab{padding:7px 12px;font-size:.8rem}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 60 100" aria-hidden="true">
+      <g fill="currentColor">
+        <path d="M28 31 L1 19 L1 26 L28 36 Z" opacity="0.45"/>
+        <path d="M32 31 L59 19 L59 26 L32 36 Z" opacity="0.45"/>
+        <path d="M22 32 L38 32 L44 88 L16 88 Z"/>
+        <rect x="21" y="23" width="18" height="9" rx="2"/>
+        <path d="M17 23 L30 10 L43 23 Z"/>
+        <rect x="9" y="88" width="42" height="6" rx="2"/>
+      </g>
+    </svg>
+    <div>
+      <h1>Маяк-24: пропавший макет</h1>
+      <p class="subtitle">Детектив по Конституции · 7 класс</p>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label" id="progressLabel">Подготовка</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" style="display:none">
+  <button class="tab active" data-tab="case">Дело</button>
+  <button class="tab" data-tab="evidence">Улики</button>
+  <button class="tab" data-tab="interview">Допрос</button>
+  <button class="tab" data-tab="notebook">Блокнот</button>
+  <button class="tab" data-tab="pairs">Противоречия</button>
+  <button class="tab" data-tab="final">Финал</button>
+</nav>
+
+<main id="main"></main>
+
+<footer class="bottom">
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-outline" id="hintBtn">💡 Подсказка</button>
+    <button class="btn btn-warn" id="restartBtn">🔄 Заново</button>
+  </div>
+  <div class="footer-note" id="footerNote">Решения принимает класс голосованием</div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= ДАННЫЕ ================= */
+
+  const ARTICLES = {
+    '21': { num:'Статья 21', title:'Достоинство личности',
+      text:'Достоинство личности охраняется государством. Никто не должен подвергаться унижающему человеческое достоинство обращению.' },
+    '23': { num:'Статья 23', title:'Неприкосновенность частной жизни',
+      text:'Каждый имеет право на неприкосновенность частной жизни, личную и семейную тайну, защиту своей чести и доброго имени.' },
+    '35': { num:'Статья 35', title:'Право частной собственности',
+      text:'Право частной собственности охраняется законом. Никто не может быть лишён своего имущества иначе как по решению суда.' },
+    '49': { num:'Статья 49', title:'Презумпция невиновности',
+      text:'Каждый обвиняемый считается невиновным, пока его виновность не будет доказана в предусмотренном законом порядке.' }
+  };
+
+  const EVIDENCE = [
+    { id:'e1', icon:'📝', title:'Записка на двери кабинета 214',
+      text:'На двери висела записка: «Не входить! Клей сохнет. — Полина». Бумага и скотч на месте, почерк совпадает с почерком Полины.',
+      correct:'fact',
+      explain:'Материальный объект, который можно проверить. Это факт, а не чьё-то мнение.' },
+    { id:'e2', icon:'📒', title:'Журнал выдачи ключей от кабинета',
+      text:'Пятница. 16:40 — Полина взяла ключ от кабинета 214. 17:50 — вернула. Запись сделана рукой вахтёрши.',
+      correct:'fact',
+      explain:'Официальная запись с подписью взрослого — документ. Это факт.' },
+    { id:'e3', icon:'📷', title:'Фото с репетиции хора',
+      text:'Снимок из школьного архива: пятница, 16:05, Кирилл Дёмин стоит на сцене вместе с другими ребятами.',
+      correct:'fact',
+      explain:'Фото с датой и временем — проверяемая запись. Факт: в 16:05 Кирилл был на сцене.' },
+    { id:'e4', icon:'🗣️', title:'Показание вахтёрши Зои Ивановны',
+      text:'«В пятницу около 17:15 видела, как Артём выходил из школы. Он нёс большой плоский свёрток, чуть ли не в его рост».',
+      correct:'contradiction',
+      explain:'Память свидетеля может подводить. Это показание расходится с данными турникета: Артём вышел в 16:50. Значит, здесь противоречие.' },
+    { id:'e5', icon:'🚪', title:'Данные турникета',
+      text:'Электронная система зафиксировала: пятница, 16:50 — выход, Артём Соколов (7Б). Других выходов Артёма в этот день нет.',
+      correct:'fact',
+      explain:'Автоматическая запись — её нельзя «перепутать». Факт, и он точнее памяти свидетеля.' },
+    { id:'e6', icon:'🔑', title:'Журнал мастерской',
+      text:'Пятница. 18:00 — Кирилл Дёмин (7А) взял ключ от библиотечной мастерской. 18:40 — вернул.',
+      correct:'fact',
+      explain:'Запись в журнале — документ. Это факт: Кирилл был в мастерской с 18:00 до 18:40.' },
+    { id:'e7', icon:'📹', title:'Запись камеры в коридоре 2 этажа',
+      text:'18:05 — к кабинету 214 подходит человек в тёмной куртке с капюшоном, лица не видно. 18:35 — тот же человек идёт к мастерской, неся большой плоский предмет.',
+      correct:'fact',
+      explain:'Видеозапись — объективная фиксация. Факт, хотя лица не видно. Важны время и предмет.' },
+    { id:'e8', icon:'💬', title:'Сообщение в чате 7Б',
+      text:'«Это точно Артём! Он нёс свёрток. Я так и знал(а)».',
+      correct:'opinion',
+      explain:'Предположение и оценка, а не проверенный факт. Мнение нельзя путать с доказательством, даже если оно совпало.' }
+  ];
+
+  const SUSPECTS = [
+    { id:'polina', name:'Полина, 7Б', role:'организатор выставки «Маяки России»',
+      questions:[
+        { q:'Где ты была в пятницу после уроков?', a:'В актовом зале — расставляла таблички и проверяла работы. Ушла около 17:00.' },
+        { q:'Ты видела макет перед уходом?', a:'Да, стоял на пьедестале в кабинете 214, накрытый плёнкой. Всё было на месте.' },
+        { q:'Кто мог зайти в кабинет?', a:'Во время подготовки кабинет не заперт — ребята заходят и выходят. Я не следила за дверью.' }
+      ]},
+    { id:'artem', name:'Артём, 7Б', role:'фотограф школьной газеты',
+      questions:[
+        { q:'Где ты был в пятницу?', a:'Фотографировал работы для газеты. Около 16:30 закончил и пошёл домой.' },
+        { q:'Ты фотографировал макет?', a:'Да, около 16:00 снял его на пьедестале. Макет был цел, фонарь на месте.' },
+        { q:'Вахтёрша говорит, что видела тебя в 17:15 со свёртком. Это так?', a:'Это ошибка. Я вышел в 16:50 — турникет подтвердит. И никакого свёртка у меня не было.' }
+      ]},
+    { id:'kirill', name:'Кирилл, 7А', role:'волонтёр, помогал с выставкой',
+      questions:[
+        { q:'Где ты был в пятницу?', a:'На репетиции хора до 16:30. Потом сразу пошёл домой.' },
+        { q:'Ты возвращался вечером в школу?', a:'Нет. Вечером я был дома.' },
+        { q:'Ты заходил в мастерскую?', a:'Зачем? Я не брал никаких ключей.' }
+      ]},
+    { id:'nina', name:'Нина Павловна', role:'библиотекарь, хранитель ключей и мастерской',
+      questions:[
+        { q:'Когда вы ушли в пятницу?', a:'Около 17:00. Ключи от мастерской висят на вахте до 19:00 — так у нас заведено.' },
+        { q:'Кто брал ключ от мастерской в пятницу?', a:'Всё в журнале. Я не запоминаю каждого — просто расписываются.' },
+        { q:'Что вы обнаружили в понедельник?', a:'Плёнку на полу в кабинете 214. Пьедестал пустой. Я сразу сообщила завучу.' }
+      ]}
+  ];
+
+  const STATEMENTS = [
+    { id:'s1', who:'Полина (показание)', text:'Я ушла около 17:00, макет стоял на месте, накрытый плёнкой.' },
+    { id:'s2', who:'Артём (показание)', text:'Из школы я вышел в 16:50, никакого свёртка не нёс.' },
+    { id:'s3', who:'Кирилл (показание)', text:'После хора сразу пошёл домой. Вечером в школу не возвращался.' },
+    { id:'s4', who:'Нина Павловна (показание)', text:'Ушла около 17:00. Ключи от мастерской — на вахте до 19:00.' }
+  ];
+
+  const CORRECT_PAIRS = [
+    { pair:['e4','e5'],
+      explain:'Вахтёрша называет 17:15, но турникет зафиксировал выход Артёма в 16:50. Память свидетеля неточна, а автоматическая запись надёжнее. Артём не мог выносить свёрток в 17:15 — его уже не было в школе.' },
+    { pair:['s3','e6'],
+      explain:'Кирилл говорит, что вечером в школу не возвращался, но журнал мастерской фиксирует: в 18:00 он взял ключ, в 18:40 вернул. Показание противоречит документу — Кирилл говорит неправду.' }
+  ];
+
+  const KEY_EVIDENCE = ['e6','e7'];
+  const CULPRIT = 'kirill';
+  const CONTRADICTION_ARTICLE = '49';     // для мини-вопроса в блокноте
+  const FINAL_ARTICLE_1 = '35';           // какое право нарушил Кирилл
+  const FINAL_ARTICLE_2 = '49';           // почему не обвиняем остальных
+
+  /* ================= СОСТОЯНИЕ ================= */
+
+  let state;
+
+  function initState(){
+    state = {
+      screen: 'start',
+      activeTab: 'case',
+      opened: new Set(),
+      notes: {},
+      contraArticles: {},
+      asked: new Set(),
+      foundPairs: new Set(),
+      pairSelection: [],
+      activeSuspect: 'polina',
+      finalSuspect: null,
+      finalEvidence: [],
+      finalArticle1: null,
+      finalArticle2: null,
+      finalText: '',
+      finished: false
+    };
+  }
+
+  /* ================= УТИЛИТЫ ================= */
+
+  const $ = function(id){ return document.getElementById(id); };
+  const esc = function(s){
+    return String(s||'').replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  };
+  const pairKey = function(a,b){ return [a,b].sort().join('|'); };
+
+  /* ================= СТАРТОВЫЙ ЭКРАН ================= */
+
+  function renderStart(){
+    $('tabs').style.display = 'none';
+    $('main').innerHTML =
+      '<section class="screen active">' +
+        '<div class="start-wrap">' +
+          '<svg class="start-lighthouse" viewBox="0 0 60 100" aria-hidden="true">' +
+            '<g fill="currentColor">' +
+              '<path d="M28 31 L0 17 L0 25 L28 37 Z" opacity="0.5"/>' +
+              '<path d="M32 31 L60 17 L60 25 L32 37 Z" opacity="0.5"/>' +
+              '<path d="M22 32 L38 32 L44 88 L16 88 Z"/>' +
+              '<rect x="21" y="23" width="18" height="9" rx="2"/>' +
+              '<path d="M17 23 L30 10 L43 23 Z"/>' +
+              '<rect x="9" y="88" width="42" height="6" rx="2"/>' +
+            '</g>' +
+          '</svg>' +
+          '<h2 class="start-title">Маяк-24: пропавший макет</h2>' +
+          '<p class="start-sub">Детектив по Конституции</p>' +
+          '<p class="start-text">Перед открытием выставки «Маяки России» из кабинета 214 исчез главный экспонат — макет маяка с фонарём. Ты — детектив. Собери улики, допроси свидетелей, найди противоречия и разберись по закону.</p>' +
+          '<div class="rules-grid">' +
+            '<div class="rule">🔍 Изучай улики: это <b>факт</b>, <b>мнение</b> или <b>противоречие</b>?</div>' +
+            '<div class="rule">🗣 Задавай вопросы свидетелям — но уважительно, без давления.</div>' +
+            '<div class="rule">⚖️ По ходу дела называй <b>статьи Конституции</b>, которые помогают разобраться.</div>' +
+            '<div class="rule">🎯 В финале — виновный, две ключевые улики и объяснение.</div>' +
+          '</div>' +
+          '<button class="btn btn-gold btn-lg" id="startBtn">Начать расследование</button>' +
+        '</div>' +
+      '</section>';
+    $('startBtn').addEventListener('click', function(){
+      state.screen = 'game';
+      $('tabs').style.display = '';
+      render();
+    });
+  }
+
+  /* ================= ПРОГРЕСС ================= */
+
+  function updateProgress(){
+    var openedCount = state.opened.size;
+    var interviewed = SUSPECTS.filter(function(s){
+      return s.questions.every(function(_, i){ return state.asked.has(s.id + '_' + i); });
+    }).length;
+    var pairsFound = state.foundPairs.size;
+    var label, pct;
+
+    if (state.screen === 'start'){
+      label = 'Подготовка';
+      pct = 0;
+    } else if (state.finished){
+      label = 'Дело закрыто';
+      pct = 100;
+    } else {
+      var total = 8 + 4 + 2 + 3; // улики + допросы + противоречия + финал
+      var done = openedCount + interviewed + pairsFound + (state.finalSuspect?1:0) + (state.finalArticle1?1:0) + (state.finalArticle2?1:0);
+      pct = Math.min(96, Math.round(done / total * 100));
+      label = 'Расследование · ' + pct + '%';
+    }
+    $('progressLabel').textContent = label;
+    $('progressFill').style.width = pct + '%';
+  }
+
+  /* ================= ГЛАВНЫЙ РЕНДЕР ================= */
+
+  function render(){
+    updateProgress();
+    if (state.screen === 'start'){ renderStart(); return; }
+    renderTab();
+  }
+
+  function renderTab(){
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.classList.toggle('active', t.dataset.tab === state.activeTab);
+    });
+    var main = $('main');
+    var html = '';
+
+    if (state.activeTab === 'case') html = renderCase();
+    else if (state.activeTab === 'evidence') html = renderEvidence();
+    else if (state.activeTab === 'interview') html = renderInterview();
+    else if (state.activeTab === 'notebook') html = renderNotebook();
+    else if (state.activeTab === 'pairs') html = renderPairs();
+    else if (state.activeTab === 'final') html = renderFinal();
+
+    main.innerHTML = '<section class="screen active">' + html + '</section>';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  /* ================= ДЕЛО ================= */
+
+  function renderCase(){
+    var suspectsHtml = SUSPECTS.map(function(s){
+      return '<div class="card soft" style="margin-bottom:10px">' +
+        '<strong style="color:var(--gold-2)">' + s.name + '</strong>' +
+        '<div class="muted" style="margin-bottom:6px">' + s.role + '</div>' +
+      '</div>';
+    }).join('');
+
+    return '<h2 class="screen-title">Что случилось</h2>' +
+      '<div class="card gold">' +
+        '<p style="margin:0 0 8px">Пятница. В кабинете 214 стоял макет маяка с фонарём — главный экспонат выставки «Маяки России». В понедельник утром макета на пьедестале нет. Плёнка лежит на полу.</p>' +
+        '<p class="muted" style="margin:0">Макет большой (около 1,5 м). Унести его незаметно трудно. Выставка — в среду.</p>' +
+      '</div>' +
+      '<h2 class="screen-title" style="margin-top:20px">Подозреваемые</h2>' +
+      suspectsHtml +
+      '<div class="card soft" style="margin-top:14px">' +
+        '<h3 class="card-title">Твоя задача</h3>' +
+        '<ol style="margin:0;padding-left:20px">' +
+          '<li>Открой все 8 улик на вкладке «Улики».</li>' +
+          '<li>Допроси всех четырёх подозреваемых.</li>' +
+          '<li>Отметь каждую улику в «Блокноте» — факт это, мнение или противоречие. При отметке «противоречие» назови подходящую статью Конституции.</li>' +
+          '<li>Найди оба противоречия в разделе «Противоречия».</li>' +
+          '<li>В финале: виновный + 2 ключевые улики + 2 статьи + объяснение.</li>' +
+        '</ol>' +
+      '</div>';
+  }
+
+  /* ================= УЛИКИ ================= */
+
+  function renderEvidence(){
+    var html = '<h2 class="screen-title">Улики</h2>' +
+      '<p class="muted" style="margin-top:-8px">Нажми на карточку, чтобы открыть и отметить тип.</p>';
+    EVIDENCE.forEach(function(ev){
+      var isOpen = state.opened.has(ev.id);
+      var cur = state.notes[ev.id];
+      var body = '';
+      if (isOpen){
+        body =
+          '<div class="ev-body open">' +
+            '<div class="ev-text">' + ev.text + '</div>' +
+            '<div class="note-row">' +
+              '<button class="note-btn' + (cur==='fact'?' sel-fact':'') + '" data-action="note" data-ev="' + ev.id + '" data-note="fact">Факт</button>' +
+              '<button class="note-btn' + (cur==='opinion'?' sel-opinion':'') + '" data-action="note" data-ev="' + ev.id + '" data-note="opinion">Мнение</button>' +
+              '<button class="note-btn' + (cur==='contra'?' sel-contra':'') + '" data-action="note" data-ev="' + ev.id + '" data-note="contra">Противоречие</button>' +
+            '</div>' +
+          '</div>';
+      }
+      html +=
+        '<div class="ev-card">' +
+          '<div class="ev-head" data-action="toggle-ev" data-ev="' + ev.id + '">' +
+            '<div class="ev-title">' + ev.icon + ' ' + ev.title + '</div>' +
+            '<span class="ev-hint">' + (isOpen ? '▲ свернуть' : '▼ открыть') + '</span>' +
+          '</div>' +
+          body +
+        '</div>';
+    });
+    return html;
+  }
+
+  /* ================= БЛОКНОТ ================= */
+
+  function renderNotebook(){
+    if (state.opened.size === 0){
+      return '<h2 class="screen-title">Блокнот детектива</h2>' +
+        '<div class="empty-note">Сначала открой хотя бы одну улику на вкладке «Улики».</div>';
+    }
+    var html = '<h2 class="screen-title">Блокнот детектива</h2>' +
+      '<p class="muted" style="margin-top:-8px">Отметь тип каждой улики. Если это противоречие — назови статью Конституции, которая напоминает, что нельзя обвинять без доказательств.</p>';
+    EVIDENCE.filter(function(ev){ return state.opened.has(ev.id); }).forEach(function(ev){
+      var cur = state.notes[ev.id];
+      var articlePanel = '';
+      if (cur === 'contra'){
+        var chosen = state.contraArticles[ev.id];
+        var artBtns = Object.keys(ARTICLES).map(function(code){
+          var a = ARTICLES[code];
+          var cls = 'art-btn';
+          if (chosen === code){
+            cls += (code === CONTRADICTION_ARTICLE) ? ' correct' : ' wrong';
+          }
+          return '<button class="' + cls + '" data-action="contra-article" data-ev="' + ev.id + '" data-code="' + code + '">' +
+            a.num + '<small>' + a.title + '</small>' +
+          '</button>';
+        }).join('');
+        var result = '';
+        if (chosen){
+          if (chosen === CONTRADICTION_ARTICLE){
+            result = '<div class="art-result ok"><b>Верно.</b> Статья 49 напоминает: пока вина не доказана, человек невиновен. Значит, и противоречие нужно проверять по документам, а не по догадкам.</div>';
+          } else {
+            result = '<div class="art-result bad"><b>Не совсем.</b> Подходит статья 49 — презумпция невиновности. Она говорит: пока вина не доказана, обвинять нельзя.</div>';
+          }
+        }
+        articlePanel =
+          '<div class="article-pick">' +
+            '<div class="article-pick-title">⚖️ Ты нашёл противоречие. Прежде чем идти дальше — назови статью Конституции, которая напоминает: нельзя обвинять человека, пока вина не доказана.</div>' +
+            '<div class="article-btns">' + artBtns + '</div>' +
+            result +
+          '</div>';
+      }
+
+      html +=
+        '<div class="card">' +
+          '<div class="ev-title" style="margin-bottom:8px">' + ev.icon + ' ' + ev.title + '</div>' +
+          '<div class="note-row">' +
+            '<button class="note-btn' + (cur==='fact'?' sel-fact':'') + '" data-action="note" data-ev="' + ev.id + '" data-note="fact">Факт</button>' +
+            '<button class="note-btn' + (cur==='opinion'?' sel-opinion':'') + '" data-action="note" data-ev="' + ev.id + '" data-note="opinion">Мнение</button>' +
+            '<button class="note-btn' + (cur==='contra'?' sel-contra':'') + '" data-action="note" data-ev="' + ev.id + '" data-note="contra">Противоречие</button>' +
+          '</div>' +
+          articlePanel +
+        '</div>';
+    });
+    return html;
+  }
+
+  /* ================= ДОПРОС ================= */
+
+  function renderInterview(){
+    var chips = SUSPECTS.map(function(s){
+      return '<button class="suspect-chip' + (state.activeSuspect === s.id ? ' active' : '') + '" data-action="suspect" data-id="' + s.id + '">' + s.name + '</button>';
+    }).join('');
+    var s = SUSPECTS.find(function(x){ return x.id === state.activeSuspect; });
+    var qa = '';
+    if (s){
+      qa = '<div class="card soft" style="margin-bottom:12px">' +
+        '<strong style="color:var(--gold-2)">' + s.name + '</strong>' +
+        '<div class="muted">' + s.role + '</div>' +
+      '</div>';
+      s.questions.forEach(function(item, i){
+        var key = s.id + '_' + i;
+        var answered = state.asked.has(key);
+        qa += '<div class="qa">' +
+          '<button class="q-btn" data-action="ask" data-key="' + key + '">❓ ' + item.q + '</button>' +
+          (answered ? '<div class="answer">' + item.a + '</div>' : '') +
+        '</div>';
+      });
+    }
+    return '<h2 class="screen-title">Допрос</h2>' +
+      '<p class="muted" style="margin-top:-8px">Спрашивай уважительно. Каждый имеет право не отвечать на неудобный вопрос.</p>' +
+      '<div class="suspect-tabs">' + chips + '</div>' +
+      qa;
+  }
+
+  /* ================= ПРОТИВОРЕЧИЯ ================= */
+
+  function renderPairs(){
+    var items = [];
+    EVIDENCE.forEach(function(ev){ items.push({ id: ev.id, src: 'Улика', text: ev.icon + ' ' + ev.title }); });
+    STATEMENTS.forEach(function(s){ items.push({ id: s.id, src: 'Показание', text: '💬 ' + s.who + ': «' + s.text + '»' }); });
+
+    var grid = items.map(function(it){
+      var sel = state.pairSelection.indexOf(it.id) !== -1;
+      return '<div class="pair-item' + (sel?' selected':'') + '" data-action="pair-toggle" data-id="' + it.id + '">' +
+        '<div class="pair-src">' + it.src + '</div>' +
+        it.text +
+      '</div>';
+    }).join('');
+
+    return '<h2 class="screen-title">Поиск противоречий</h2>' +
+      '<p class="muted" style="margin-top:-8px">Выбери два источника, которые не сходятся друг с другом, и нажми «Проверить».</p>' +
+      '<div class="pair-grid">' + grid + '</div>' +
+      '<button class="btn btn-gold" data-action="pair-check">Проверить</button>' +
+      ' <button class="btn btn-outline" data-action="pair-clear">Сбросить</button>' +
+      '<div id="pairResult"></div>';
+  }
+
+  /* ================= ФИНАЛ ================= */
+
+  function renderFinal(){
+    if (state.finished){
+      return renderFeedback();
+    }
+
+    var suspects = SUSPECTS.map(function(s){
+      return '<button class="final-chip' + (state.finalSuspect === s.id ? ' active':'') + '" data-action="final-suspect" data-id="' + s.id + '">' + s.name + '</button>';
+    }).join('');
+
+    var keyEv = EVIDENCE.map(function(ev){
+      var sel = state.finalEvidence.indexOf(ev.id) !== -1;
+      return '<div class="key-ev-item' + (sel?' selected':'') + '" data-action="final-ev" data-id="' + ev.id + '">' + ev.icon + ' ' + ev.title + '</div>';
+    }).join('');
+
+    var artButtons = function(selected, action){
+      return Object.keys(ARTICLES).map(function(code){
+        var a = ARTICLES[code];
+        var cls = 'art-btn' + (selected === code ? ' selected' : '');
+        return '<button class="' + cls + '" data-action="' + action + '" data-code="' + code + '">' +
+          a.num + '<small>' + a.title + '</small>' +
+        '</button>';
+      }).join('');
+    };
+
+    return '<h2 class="screen-title">Финальный вывод</h2>' +
+
+      '<div class="final-block">' +
+        '<div class="final-block-title">1. Кто взял макет?</div>' +
+        '<div class="final-pick">' + suspects + '</div>' +
+      '</div>' +
+
+      '<div class="final-block">' +
+        '<div class="final-block-title">2. Две ключевые улики</div>' +
+        '<p class="muted" style="margin:0 0 10px">Выбери ровно две улики, которые лучше всего доказывают вину.</p>' +
+        '<div class="key-ev-grid">' + keyEv + '</div>' +
+      '</div>' +
+
+      '<div class="final-block">' +
+        '<div class="final-block-title">3. Правовая оценка</div>' +
+        '<div class="article-pick-block">' +
+          '<div class="apb-q"><b>Вопрос 1.</b> Кирилл взял чужой макет без разрешения. Какое право он нарушил?</div>' +
+          '<div class="article-btns">' + artButtons(state.finalArticle1, 'final-art1') + '</div>' +
+        '</div>' +
+        '<div class="article-pick-block">' +
+          '<div class="apb-q"><b>Вопрос 2.</b> Почему мы не обвиняем Артёма и Полину, пока их вина не доказана?</div>' +
+          '<div class="article-btns">' + artButtons(state.finalArticle2, 'final-art2') + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="final-block">' +
+        '<div class="final-block-title">4. Объяснение (2–4 предложения)</div>' +
+        '<textarea id="finalText" placeholder="Я считаю, что макет взял(а) ... Потому что ... Это подтверждают ..."></textarea>' +
+        '<div class="text-counter" id="textCounter">0 символов</div>' +
+      '</div>' +
+
+      '<button class="btn btn-gold btn-lg" data-action="finish">Завершить дело</button>' +
+      '<div id="finalWarning" style="margin-top:10px"></div>';
+  }
+
+  function bindTextarea(){
+    var ta = $('finalText');
+    if (!ta) return;
+    ta.value = state.finalText || '';
+    ta.addEventListener('input', function(){
+      state.finalText = ta.value;
+      $('textCounter').textContent = ta.value.length + ' символов';
+    });
+    $('textCounter').textContent = (state.finalText || '').length + ' символов';
+  }
+
+  function countSentences(text){
+    return (text.match(/[.!?]+/g) || []).length;
+  }
+
+  function validateFinal(){
+    var warn = $('finalWarning');
+    if (!state.finalSuspect){
+      warn.innerHTML = '<div class="result-box bad">Выбери виновного.</div>'; return false;
+    }
+    if (state.finalEvidence.length !== 2){
+      warn.innerHTML = '<div class="result-box bad">Выбери ровно две ключевые улики.</div>'; return false;
+    }
+    if (!state.finalArticle1){
+      warn.innerHTML = '<div class="result-box bad">Ответь на вопрос 1 про статью Конституции.</div>'; return false;
+    }
+    if (!state.finalArticle2){
+      warn.innerHTML = '<div class="result-box bad">Ответь на вопрос 2 про статью Конституции.</div>'; return false;
+    }
+    if (countSentences(state.finalText || '') < 2 || (state.finalText || '').length < 60){
+      warn.innerHTML = '<div class="result-box bad">Напиши объяснение на 2–4 предложения.</div>'; return false;
+    }
+    warn.innerHTML = '';
+    return true;
+  }
+
+  /* ================= ОБРАТНАЯ СВЯЗЬ ================= */
+
+  function renderFeedback(){
+    var suspectOk = state.finalSuspect === CULPRIT;
+    var chosenKey = state.finalEvidence.slice().sort().join(',');
+    var keyOk = chosenKey === KEY_EVIDENCE.slice().sort().join(',');
+    var art1Ok = state.finalArticle1 === FINAL_ARTICLE_1;
+    var art2Ok = state.finalArticle2 === FINAL_ARTICLE_2;
+
+    var correctSuspect = SUSPECTS.find(function(s){ return s.id === CULPRIT; });
+    var chosenNames = state.finalEvidence.map(function(id){
+      var e = EVIDENCE.find(function(x){ return x.id === id; });
+      return e ? e.title : '';
+    }).filter(Boolean).join(' и ');
+
+    var html = '<h2 class="screen-title">' + ((suspectOk && keyOk && art1Ok && art2Ok) ? '🏆 Дело раскрыто!' : '🔍 Разбор дела') + '</h2>';
+
+    html += '<div class="feedback-section"><h3>Проверка выводов</h3>' +
+      '<div class="check-line ' + (suspectOk?'ok':'bad') + '">' + (suspectOk?'✅':'❌') + ' <b>Виновный:</b> ' +
+        (suspectOk ? 'верно, ' + correctSuspect.name + '.' : 'ты выбрал(а) не того. Правильно: ' + correctSuspect.name + '.') +
+      '</div>' +
+      '<div class="check-line ' + (keyOk?'ok':'bad') + '">' + (keyOk?'✅':'❌') + ' <b>Ключевые улики:</b> ' +
+        (keyOk ? 'верно выбраны.' : 'ты выбрал(а): ' + (chosenNames || '—') + '. Лучше всего вину доказывают «Журнал мастерской» и «Запись камеры».') +
+      '</div>' +
+      '<div class="check-line ' + (art1Ok?'ok':'bad') + '">' + (art1Ok?'✅':'❌') + ' <b>Вопрос 1 (право):</b> ' +
+        (art1Ok ? 'верно, статья 35 — право частной собственности.' : 'нужна статья 35 — право частной собственности.') +
+      '</div>' +
+      '<div class="check-line ' + (art2Ok?'ok':'bad') + '">' + (art2Ok?'✅':'❌') + ' <b>Вопрос 2 (презумпция):</b> ' +
+        (art2Ok ? 'верно, статья 49 — презумпция невиновности.' : 'нужна статья 49 — презумпция невиновности.') +
+      '</div>' +
+    '</div>';
+
+    html += '<div class="feedback-section"><h3>Твоё объяснение</h3>' +
+      '<p style="font-style:italic;color:var(--text)">' + esc(state.finalText) + '</p>' +
+      '<p class="muted">Пример сильного объяснения: «Макет взял Кирилл, но не со злым умыслом. В 18:00 он взял ключ от мастерской, в 18:05 камера зафиксировала его у кабинета 214, а в 18:35 он вынес плоский предмет в мастерскую. Остальные подозреваемые в это время уже были вне школы. Кирилл случайно задел фонарь и испугался — но брать чужое без разрешения всё равно нельзя (ст. 35), а обвинять без доказательств нельзя никого (ст. 49)».</p>' +
+    '</div>';
+
+    html += '<div class="feedback-section"><h3>Правильный ответ</h3>' +
+      '<p style="margin:0 0 10px">Макет маяка взял <b>Кирилл Дёмин</b> — не со злым умыслом, но без разрешения. В пятницу в 18:00 он взял ключ от мастерской, в 18:05 камера зафиксировала его у кабинета 214, в 18:35 он вынес плоский предмет в мастерскую, в 18:40 вернул ключ. Остальные подозреваемые были вне школы: Полина ушла около 17:00, Артём — в 16:50, Нина Павловна — в 17:00.</p>' +
+      '<p style="margin:0 0 10px">Кирилл случайно задел фонарь, испугался и хотел тихо починить. <b>Но брать чужое без разрешения нельзя</b> — это нарушает право собственности (ст. 35). Правильное решение — вместе починить макет, сообщить взрослому и не устраивать публичного позора: у Кирилла есть достоинство (ст. 21), и его нужно уважать.</p>' +
+      '<p style="margin:0" class="muted">Показание вахтёрши про Артёма в 17:15 — пример неточной памяти: турникет зафиксировал выход в 16:50. А сообщение в чате «Это точно Артём» — мнение, а не доказательство, хотя оно и звучало уверенно.</p>' +
+    '</div>';
+
+    html += '<div class="feedback-section"><h3>Почему противоречия важны</h3>' +
+      '<p style="margin:0 0 8px"><b>1.</b> Вахтёрша ↔ турникет: память свидетеля может ошибаться, а автоматическая запись — нет. Это снимает подозрение с Артёма.</p>' +
+      '<p style="margin:0"><b>2.</b> Кирилл сказал, что вечером в школу не возвращался, а журнал мастерской показывает: взял ключ в 18:00, вернул в 18:40. Это и есть зацепка, которая ведёт к разгадке.</p>' +
+    '</div>';
+
+    html += '<div class="feedback-section"><h3>Кодекс детектива</h3>' +
+      '<p class="muted" style="margin:0 0 4px">Четыре статьи, которые помогли разобраться по закону.</p>' +
+      '<div class="codex-grid">' +
+        Object.keys(ARTICLES).map(function(code){
+          var a = ARTICLES[code];
+          return '<div class="codex-card">' +
+            '<div class="codex-num">' + a.num + '</div>' +
+            '<div class="codex-title">' + a.title + '</div>' +
+            '<p class="codex-text">' + a.text + '</p>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn btn-outline" data-action="print">🖨 Распечатать памятку</button>' +
+        '<button class="btn btn-gold" data-action="restart">🔄 Пройти заново</button>' +
+      '</div>' +
+    '</div>';
+
+    return html;
+  }
+
+  /* ================= ПОДСКАЗКА ================= */
+
+  function showHint(){
+    var interviewed = SUSPECTS.filter(function(s){
+      return s.questions.every(function(_, i){ return state.asked.has(s.id + '_' + i); });
+    }).length;
+    var hint;
+    if (state.opened.size < 8){
+      hint = 'Открой все восемь карточек улик. Среди них есть документы, которые трудно подделать, — они помогут проверить алиби.';
+    } else if (interviewed < 4){
+      hint = 'Поговори со всеми подозреваемыми. Обрати внимание, кто утверждает «я ушёл», но не может это доказать.';
+    } else if (state.foundPairs.size === 0){
+      hint = 'Сравни время. Кто-то называет одно время, а документ фиксирует другое. Начни с выхода Артёма и с вечера пятницы у Кирилла.';
+    } else if (state.foundPairs.size < 2){
+      hint = 'Одного противоречия мало. Проверь ещё раз показание Кирилла и журнал мастерской — сходятся ли они?';
+    } else {
+      hint = 'Посмотри, кто был в школе после 18:00. Что именно зафиксировала камера в 18:35 — и с кем это совпадает по времени?';
+    }
+    alert(hint);
+  }
+
+  /* ================= ОБРАБОТЧИКИ ================= */
+
+  document.addEventListener('click', function(e){
+    var tabBtn = e.target.closest('.tab');
+    if (tabBtn && !tabBtn.disabled){
+      state.activeTab = tabBtn.dataset.tab;
+      renderTab();
+      return;
+    }
+
+    var el = e.target.closest('[data-action]');
+    if (!el || el.disabled) return;
+    var action = el.dataset.action;
+
+    if (action === 'toggle-ev'){
+      var id = el.dataset.ev;
+      if (state.opened.has(id)) state.opened.delete(id);
+      else state.opened.add(id);
+      renderTab();
+    }
+    else if (action === 'note'){
+      var evId = el.dataset.ev;
+      var note = el.dataset.note;
+      state.notes[evId] = note;
+      if (note !== 'contra') delete state.contraArticles[evId];
+      renderTab();
+    }
+    else if (action === 'contra-article'){
+      state.contraArticles[el.dataset.ev] = el.dataset.code;
+      renderTab();
+    }
+    else if (action === 'suspect'){
+      state.activeSuspect = el.dataset.id;
+      renderTab();
+    }
+    else if (action === 'ask'){
+      state.asked.add(el.dataset.key);
+      renderTab();
+    }
+    else if (action === 'pair-toggle'){
+      var pid = el.dataset.id;
+      var idx = state.pairSelection.indexOf(pid);
+      if (idx !== -1) state.pairSelection.splice(idx, 1);
+      else {
+        if (state.pairSelection.length >= 2) state.pairSelection.shift();
+        state.pairSelection.push(pid);
+      }
+      renderTab();
+    }
+    else if (action === 'pair-clear'){
+      state.pairSelection = [];
+      renderTab();
+    }
+    else if (action === 'pair-check'){
+      var resEl = $('pairResult');
+      if (!resEl) return;
+      if (state.pairSelection.length !== 2){
+        resEl.innerHTML = '<div class="result-box bad"><span class="rb-title">Нужно ровно два источника</span>Выбери два и нажми «Проверить».</div>';
+        return;
+      }
+      var key = pairKey(state.pairSelection[0], state.pairSelection[1]);
+      var found = CORRECT_PAIRS.find(function(p){ return pairKey(p.pair[0], p.pair[1]) === key; });
+      if (found){
+        state.foundPairs.add(key);
+        updateProgress();
+        resEl.innerHTML = '<div class="result-box ok"><span class="rb-title">✅ Противоречие найдено!</span>' + found.explain + '</div>';
+      } else {
+        resEl.innerHTML = '<div class="result-box bad"><span class="rb-title">Пока не противоречие</span>Эти два источника не расходятся. Ищи расхождение во времени или в фактах. Сравни то, что человек говорит, с тем, что записано в документе.</div>';
+      }
+      renderTab();
+    }
+    else if (action === 'final-suspect'){
+      state.finalSuspect = el.dataset.id;
+      renderTab();
+    }
+    else if (action === 'final-ev'){
+      var eid = el.dataset.id;
+      var i = state.finalEvidence.indexOf(eid);
+      if (i !== -1) state.finalEvidence.splice(i, 1);
+      else {
+        if (state.finalEvidence.length >= 2) state.finalEvidence.shift();
+        state.finalEvidence.push(eid);
+      }
+      renderTab();
+    }
+    else if (action === 'final-art1'){
+      state.finalArticle1 = el.dataset.code;
+      renderTab();
+    }
+    else if (action === 'final-art2'){
+      state.finalArticle2 = el.dataset.code;
+      renderTab();
+    }
+    else if (action === 'finish'){
+      if (validateFinal()){
+        state.finished = true;
+        renderTab();
+      }
+    }
+    else if (action === 'restart'){
+      restart();
+    }
+    else if (action === 'print'){
+      window.print();
+    }
+  });
+
+  // После отрисовки финала — привязать textarea
+  var _renderTab = renderTab;
+  renderTab = function(){
+    _renderTab();
+    if (state.screen === 'game' && state.activeTab === 'final' && !state.finished){
+      bindTextarea();
+    }
+  };
+
+  /* ================= КНОПКИ В ПОДВАЛЕ ================= */
+
+  $('hintBtn').addEventListener('click', showHint);
+  $('restartBtn').addEventListener('click', function(){
+    if (confirm('Начать дело заново? Весь прогресс сбросится.')) restart();
+  });
+
+  function restart(){
+    initState();
+    state.screen = 'game';
+    $('tabs').style.display = '';
+    render();
+  }
+
+  /* ================= СТАРТ ================= */
+
+  initState();
+  render();
+})();
+</script>
+</body>
+</html>
